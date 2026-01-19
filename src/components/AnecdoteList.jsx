@@ -1,41 +1,45 @@
-import { useSelector, useDispatch } from 'react-redux'
-import { voteAnecdote } from '../reducers/anecdoteSlice'
-import { setNotification, clearNotification } from '../reducers/notificationSlice'  // 👈 додано clearNotification!
+import { useContext } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { updateAnecdote } from '../requests'
+import NotificationContext from './NotificationContext' // <- швидше за все так правильно
 
-const AnecdoteList = () => {
-  const dispatch = useDispatch()  // на початок
+const AnecdoteList = ({ anecdotes, filter }) => {
+  const queryClient = useQueryClient()
+  const { setNotification } = useContext(NotificationContext)
 
-  // Один селектор з фільтром/sort
-  const anecdotesToShow = useSelector(({ anecdotes, filter }) => {
-    let filtered = anecdotes  // state.anecdotes!
-    if (filter === 'IMPORTANT' || filter === 'NONIMPORTANT') {
-      const avgVotes = anecdotes.reduce((sum, a) => sum + a.votes, 0) / anecdotes.length || 0
-      if (filter === 'IMPORTANT') {
-        filtered = anecdotes.filter(a => a.votes >= avgVotes)
-      } else {
-        filtered = anecdotes.filter(a => a.votes < avgVotes)
-      }
-    }
-    return [...filtered].sort((a, b) => b.votes - a.votes)
+  const voteMutation = useMutation({
+    mutationFn: updateAnecdote,
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: ['anecdotes'] })
+      setNotification(`you voted '${updated.content}'`, 5)
+    },
   })
 
   const handleVote = (anecdote) => {
-    dispatch(voteAnecdote(anecdote.id))
-    dispatch(setNotification(`you voted '${anecdote.content}'`))
-    setTimeout(() => dispatch(clearNotification()), 5000)
+    voteMutation.mutate({ ...anecdote, votes: anecdote.votes + 1 })
   }
+
+  // 1) фільтр як у твоєму старому варіанті (через avgVotes)
+  let filtered = anecdotes
+  if (filter === 'IMPORTANT' || filter === 'NONIMPORTANT') {
+    const avgVotes = anecdotes.reduce((sum, a) => sum + a.votes, 0) / (anecdotes.length || 1)
+    filtered =
+      filter === 'IMPORTANT'
+        ? anecdotes.filter(a => a.votes >= avgVotes)
+        : anecdotes.filter(a => a.votes < avgVotes)
+  }
+
+  // 2) завжди сортуємо за votes desc
+  const anecdotesToShow = [...filtered].sort((a, b) => b.votes - a.votes)
 
   return (
     <div>
-      <h2>Anecdotes</h2>
-      {anecdotesToShow.map(anecdote => (  // anecdotesToShow!
-        <div key={anecdote.id}>
+      {anecdotesToShow.map(a => (
+        <div key={a.id}>
+          <div>{a.content}</div>
           <div>
-            {anecdote.content}
-          </div>
-          <div>
-            has {anecdote.votes}
-              <button onClick={() => handleVote(anecdote)}>vote</button>
+            has {a.votes}{' '}
+            <button onClick={() => handleVote(a)}>vote</button>
           </div>
         </div>
       ))}

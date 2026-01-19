@@ -1,34 +1,29 @@
-import { createSlice } from '@reduxjs/toolkit'
-import * as anecdoteService from '../services/anecdotes'
+const baseUrl = 'http://localhost:3001/anecdotes'
 
-const anecdoteSlice = createSlice({
-  name: 'anecdotes',
-  initialState: [],
-  reducers: {
-    setAnecdotes(state, action) {
-      return action.payload
-    },
-    appendAnecdote(state, action) {
-      state.push(action.payload)
-    },
-    // vote reducer можеш лишити свій
-  },
-})
-
-export const { setAnecdotes, appendAnecdote } = anecdoteSlice.actions
-
-export const initializeAnecdotes = () => {
-  return async (dispatch) => {
-    const anecdotes = await anecdoteService.getAll()
-    dispatch(setAnecdotes(anecdotes))
-  }
+const getAll = async () => {
+  const response = await fetch(baseUrl)
+  if (!response.ok) throw new Error('Failed to fetch anecdotes')
+  return await response.json()
 }
 
-export const createAnecdote = (content) => {
-  return async (dispatch) => {
-    const created = await anecdoteService.createNew(content)
-    dispatch(appendAnecdote(created))
-  }
+const createNew = async (content) => {
+  const response = await fetch(baseUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content, votes: 0 }),
+  })
+  if (!response.ok) throw new Error('Failed to create anecdote')
+  return await response.json()
 }
 
-export default anecdoteSlice.reducer
+const update = async (anecdote) => {
+  const response = await fetch(`${baseUrl}/${anecdote.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(anecdote),
+  })
+  if (!response.ok) throw new Error('Failed to update anecdote')
+  return await response.json()
+}
+
+export { getAll, createNew, update }
