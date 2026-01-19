@@ -1,4 +1,4 @@
-const filterReducer = (state = 'ALL', action) => {
+const filterSlice = (state = 'ALL', action) => {
   switch (action.type) {
     case 'SET_FILTER':
       return action.payload
@@ -14,4 +14,4 @@ export const filterChange = (filter) => {
   }
 }
 
-export default filterReducer
+export default filterSlice

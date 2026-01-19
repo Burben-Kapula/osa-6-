@@ -1,10 +1,10 @@
 import { useDispatch } from 'react-redux'
-import { createAnecdote } from '../reducers/anecdoteReducer'
+import { createAnecdote } from '../reducers/anecdoteSlice'
 
-const AnegdotForm = () => {
+const AnecdoteForm = () => {
   const dispatch = useDispatch()
 
-  const addAnecdote = (event) => {
+  const onCreate = async (event) => {
     event.preventDefault()
     const content = event.target.anecdote.value
     event.target.anecdote.value = ''
@@ -12,16 +12,11 @@ const AnegdotForm = () => {
   }
 
   return (
-    <>
-      <h2>create new</h2>
-      <form onSubmit={addAnecdote}>
-        <div>
-          <input name="anecdote" />
-        </div>
-        <button type="submit">create</button>
-      </form>
-    </>
+    <form onSubmit={onCreate}>
+      <input name="anecdote" />
+      <button type="submit">create</button>
+    </form>
   )
 }
 
-export default AnegdotForm
+export default AnecdoteForm

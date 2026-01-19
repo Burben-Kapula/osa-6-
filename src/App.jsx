@@ -1,16 +1,27 @@
-// App.jsx (приклад)
+import { useEffect } from 'react'
+import { useDispatch } from 'react-redux'
+
 import AnecdoteList from './components/AnecdoteList'
-import AnegdoteForm from './components/AnecdoteForm'
+import AnecdoteForm from './components/AnecdoteForm'
 import AnecdoteFilter from './components/AnecdoteFilter'
+import NotificationMessage from './components/NotificationMessage'
+
+import { initializeAnecdotes } from './reducers/anecdoteSlice'
+
 const App = () => {
- 
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    dispatch(initializeAnecdotes())
+  }, [dispatch])
 
   return (
     <div>
       <h2>Anecdotes</h2>
-      <AnecdoteList/>
-      <AnegdoteForm/>
-      <AnecdoteFilter/>
+      <AnecdoteList />
+      <AnecdoteForm />
+      <AnecdoteFilter />
+      <NotificationMessage />
     </div>
   )
 }
